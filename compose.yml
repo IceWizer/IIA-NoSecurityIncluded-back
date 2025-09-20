@@ -1,0 +1,44 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/service
+    develop:
+      watch:
+        # Sync source files (no rebuild)
+        - action: rebuild
+          path: ./src
+          target: /service/src
+          ignore:
+            - "**/*.o" # Ignore object files
+            - "**/build" # Ignore build dir
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17.6-alpine3.22
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    healthcheck:
+      test: pg_isready -U ${DB_USER} -d ${DB_NAME}
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - 8081:8080
+
+volumes:
+  db_data:

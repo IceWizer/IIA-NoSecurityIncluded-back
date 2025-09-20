@@ -1,0 +1,46 @@
+#ifndef UserController_hpp
+#define UserController_hpp
+
+#include "dto/CreateUserDto.hpp"
+
+#include "service/userService.hpp"
+
+#include "oatpp/web/server/api/ApiController.hpp"
+#include "oatpp/web/mime/ContentMappers.hpp"
+#include "oatpp/macro/codegen.hpp"
+
+#include <string>
+#include <sstream>
+#include <iomanip>
+
+#include OATPP_CODEGEN_BEGIN(ApiController) //<- Begin Codegen
+
+/**
+ * User REST controller.
+ */
+class UserController : public oatpp::web::server::api::ApiController {
+public:
+    UserController(OATPP_COMPONENT(std::shared_ptr<oatpp::web::mime::ContentMappers>, apiContentMappers))
+    : oatpp::web::server::api::ApiController(apiContentMappers)
+            {}
+private:
+    UserService m_userService;
+public:
+
+    static std::shared_ptr<UserController> createShared(
+            OATPP_COMPONENT(std::shared_ptr<oatpp::web::mime::ContentMappers>, apiContentMappers) // Inject ContentMappers
+    ){
+        return std::make_shared<UserController>(apiContentMappers);
+    }
+
+    ENDPOINT("POST", "users", createUser,
+        BODY_DTO(Object<CreateUserDto>, userDto))
+    {
+        return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
+
+    };
+};
+
+#include OATPP_CODEGEN_END(ApiController) //<- End Codegen
+
+#endif /* UserController_hpp */
