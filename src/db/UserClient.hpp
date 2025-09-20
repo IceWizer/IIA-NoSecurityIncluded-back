@@ -27,6 +27,10 @@ public:
         "INSERT INTO users (username, password, role) VALUES (:user.username, :user.password, :user.role) RETURNING " + gettableColumnsString + ";",
         PARAM(oatpp::Object<CreateUserDto>, user));
 
+  QUERY(getPasswordByUsername,
+        "SELECT password FROM users WHERE username = :username;",
+        PARAM(oatpp::String, username));
+
   QUERY(getUserByUsername,
         "SELECT " + gettableColumnsString + " FROM users WHERE username = :username;",
         PARAM(oatpp::String, username));

@@ -5,15 +5,23 @@
 #ifndef NOSECURITYINCLUDEDBACK_PASSHASHER_H
 #define NOSECURITYINCLUDEDBACK_PASSHASHER_H
 
-#include <iostream>
+#include "dto/UserPasswordDto.hpp"
 
-#include "dto/UserDto.h"
 #include <cstdint>
+#include <iostream>
+#include <string>
+#include "argon2.h"
+#include <cstring>
+#include <cstdint>
+#include <stdio.h>
+#include <iomanip>
+#include <sstream>
+#include <random>
 
 class PassHasher {
 public:
     static std::string make(std::string password);
-    static bool match(UserDto user, std::string password);
+    static bool match(UserPasswordDto user, std::string password);
 };
 
 #endif //NOSECURITYINCLUDEDBACK_PASSHASHER_H

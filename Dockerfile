@@ -28,7 +28,6 @@ RUN git clone --depth 1 https://github.com/P-H-C/phc-winner-argon2.git && \
     make && \
     make install
 
-
 # Copy source and build
 COPY . /service
 WORKDIR /service/build

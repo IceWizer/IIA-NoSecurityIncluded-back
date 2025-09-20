@@ -45,6 +45,12 @@ public:
 
         return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
     };
+
+    ENDPOINT("POST", "users/login", login,
+        BODY_DTO(Object<LoginDto>, loginDto))
+    {
+        return createDtoResponse(Status::CODE_200, m_userService.login(loginDto));
+    };
 };
 
 #include OATPP_CODEGEN_END(ApiController) //<- End Codegen
