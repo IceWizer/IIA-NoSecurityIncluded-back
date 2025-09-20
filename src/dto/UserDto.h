@@ -12,7 +12,6 @@ class UserDto : public oatpp::DTO {
 
   DTO_FIELD(Int64, id);
   DTO_FIELD(String, username);
-  DTO_FIELD(String, password);
   DTO_FIELD(String, role) = "ROLE_USER";
 
 };

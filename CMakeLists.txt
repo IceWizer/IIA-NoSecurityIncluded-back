@@ -15,6 +15,7 @@ add_library(crud-lib
         src/dto/CreateUserDto.hpp
         src/dto/PageDto.hpp
         src/dto/PasswordDto.h
+        src/dto/PasswordTooWeak.hpp
         src/dto/StatusDto.hpp
         src/dto/UserDto.h
         
@@ -26,6 +27,10 @@ add_library(crud-lib
         src/service/userService.cpp
         src/service/userService.hpp
 
+        src/utils/array.cpp
+        src/utils/array.h
+        src/utils/entropyCheck.cpp
+        src/utils/entropyCheck.h
         src/utils/env.h
         src/utils/uuid.h
 )

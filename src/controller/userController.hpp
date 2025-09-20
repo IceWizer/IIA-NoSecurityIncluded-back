@@ -2,8 +2,11 @@
 #define UserController_hpp
 
 #include "dto/CreateUserDto.hpp"
+#include "dto/PasswordTooWeak.hpp"
 
 #include "service/userService.hpp"
+
+#include "utils/entropyCheck.h"
 
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/web/mime/ContentMappers.hpp"
@@ -36,8 +39,11 @@ public:
     ENDPOINT("POST", "users", createUser,
         BODY_DTO(Object<CreateUserDto>, userDto))
     {
-        return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
+        if (!EntropyCheck::check(userDto->password)) {
+            return createDtoResponse(Status::CODE_400, PasswordTooWeak::createShared());
+        }
 
+        return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
     };
 };
 
