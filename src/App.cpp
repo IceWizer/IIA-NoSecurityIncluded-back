@@ -1,6 +1,7 @@
 
 #include "AppComponent.hpp"
 
+#include "controller/DashboardController.hpp"
 #include "controller/userController.hpp"
 
 #include "oatpp-swagger/Controller.hpp"
@@ -18,6 +19,7 @@ void run() {
   oatpp::web::server::api::Endpoints docEndpoints;
 
   docEndpoints.append(router->addController(UserController::createShared())->getEndpoints());
+  docEndpoints.append(router->addController(DashboardController::createShared())->getEndpoints());
 
   router->addController(oatpp::swagger::Controller::createShared(docEndpoints));
 
