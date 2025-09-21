@@ -3,11 +3,18 @@
 #define EXAMPLE_POSTGRESQL_USERSERVICE_HPP
 
 #include "db/UserClient.hpp"
+
 #include "dto/CreateUserDto.hpp"
+#include "dto/LoggedInDto.hpp"
+#include "dto/LoginDto.hpp"
 #include "dto/UserDto.h"
+
+#include "passHasher.h"
 
 #include "oatpp/web/protocol/http/Http.hpp"
 #include "oatpp/macro/component.hpp"
+
+#include "jwt-cpp/jwt.h"
 
 class UserService {
 private:
@@ -17,10 +24,7 @@ private:
 public:
 
   oatpp::Object<UserDto> createUser(const oatpp::Object<CreateUserDto>& dto);
-  // oatpp::Object<UserDto> updateUser(const oatpp::Object<UserDto>& dto);
-  // oatpp::Object<UserDto> getUserById(const oatpp::String& id);
-  // oatpp::Object<PageDto<oatpp::Object<UserDto>>> getAllUsers(const oatpp::UInt32& offset, const oatpp::UInt32& limit);
-  // oatpp::Object<StatusDto> deleteUserById(const oatpp::String& id);
+  oatpp::Object<LoggedInDto> login(const oatpp::Object<LoginDto>& dto);
 
 };
 

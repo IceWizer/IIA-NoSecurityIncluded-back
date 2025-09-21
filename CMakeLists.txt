@@ -3,6 +3,8 @@ project(crud)
 
 set(CMAKE_CXX_STANDARD 17)
 
+add_subdirectory(libs/jwt-cpp)
+
 add_library(crud-lib
         src/AppComponent.hpp
         src/DatabaseComponent.hpp
@@ -13,10 +15,14 @@ add_library(crud-lib
         src/controller/userController.hpp
         
         src/dto/CreateUserDto.hpp
+        src/dto/LoggedInDto.hpp
+        src/dto/LoginDto.hpp
         src/dto/PageDto.hpp
         src/dto/PasswordDto.h
+        src/dto/PasswordTooWeak.hpp
         src/dto/StatusDto.hpp
         src/dto/UserDto.h
+        src/dto/UserPasswordDto.hpp
         
         src/db/MigrationClient.hpp
         src/db/UserClient.hpp
@@ -26,6 +32,10 @@ add_library(crud-lib
         src/service/userService.cpp
         src/service/userService.hpp
 
+        src/utils/array.cpp
+        src/utils/array.h
+        src/utils/entropyCheck.cpp
+        src/utils/entropyCheck.h
         src/utils/env.h
         src/utils/uuid.h
 )
@@ -46,6 +56,7 @@ target_link_libraries(crud-lib
         PUBLIC oatpp::oatpp
         PUBLIC oatpp::oatpp-swagger
         PUBLIC oatpp::oatpp-postgresql
+        PUBLIC jwt-cpp
 )
 
 # If CMake can't find SQLite3:

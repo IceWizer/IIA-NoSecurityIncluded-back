@@ -2,12 +2,17 @@
 #define UserController_hpp
 
 #include "dto/CreateUserDto.hpp"
+#include "dto/PasswordTooWeak.hpp"
 
 #include "service/userService.hpp"
+
+#include "utils/entropyCheck.h"
 
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/web/mime/ContentMappers.hpp"
 #include "oatpp/macro/codegen.hpp"
+#include "oatpp/macro/component.hpp"
+#include "oatpp/web/protocol/http/incoming/Request.hpp"
 
 #include <string>
 #include <sstream>
@@ -33,11 +38,26 @@ public:
         return std::make_shared<UserController>(apiContentMappers);
     }
 
-    ENDPOINT("POST", "users", createUser,
-        BODY_DTO(Object<CreateUserDto>, userDto))
-    {
-        return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
+    ADD_CORS(createUser, 
+        "http://localhost:5173", 
+        "POST, GET, OPTIONS, PUT, DELETE",
+        "DNT, User-Agent, X-Requested-With, If-Modified-Since, Cache-Control, Content-Type, Range, Authorization"
+    );
+    ENDPOINT("POST", "api/users", createUser,
+        BODY_DTO(Object<CreateUserDto>, userDto)
+    ) {
+        if (!EntropyCheck::check(userDto->password)) {
+            return createDtoResponse(Status::CODE_400, PasswordTooWeak::createShared());
+        }
 
+        return createDtoResponse(Status::CODE_200, m_userService.createUser(userDto));
+    };
+
+    ADD_CORS(login);
+    ENDPOINT("POST", "api/auth", login,
+        BODY_DTO(Object<LoginDto>, loginDto))
+    {
+        return createDtoResponse(Status::CODE_200, m_userService.login(loginDto));
     };
 };
 

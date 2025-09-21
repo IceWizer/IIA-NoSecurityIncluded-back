@@ -1,7 +1,7 @@
 
 #include "userService.hpp"
-
-#include "passHasher.h"
+#include <fstream>
+#include <chrono>
 
 oatpp::Object<UserDto> UserService::createUser(const oatpp::Object<CreateUserDto>& dto) {
   dto->password = PassHasher::make(dto->password);
@@ -14,58 +14,42 @@ oatpp::Object<UserDto> UserService::createUser(const oatpp::Object<CreateUserDto
   return result[0];
 }
 
-// oatpp::Object<UserDto> UserService::updateUser(const oatpp::Object<UserDto>& dto) {
+oatpp::Object<LoggedInDto> UserService::login(const oatpp::Object<LoginDto>& dto) {
+  // Remove allocted memory with the password
+  {
+    auto dbResult = m_database->getPasswordByUsername(dto->username);
+    OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_401, "Invalid username or password");
+  
+    auto user = dbResult->fetch<oatpp::Vector<oatpp::Object<UserPasswordDto>>>();
+    OATPP_ASSERT_HTTP(user->size() == 1, Status::CODE_401, "Invalid username or password");
+  
+    OATPP_ASSERT_HTTP(!PassHasher::match(*user[0].get(), dto->password), Status::CODE_401, "Invalid username or password");
+  }
 
-//   auto dbResult = m_database->updateUser(dto);
-//   OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_500, dbResult->getErrorMessage());
-//   auto result = dbResult->fetch<oatpp::Vector<oatpp::Object<UserDto>>>();
-//   OATPP_ASSERT_HTTP(result->size() == 1, Status::CODE_500, "Unknown error");
-//   return result[0];
+  auto result = LoggedInDto::createShared();
 
-// }
+  auto dbResult = m_database->getUserByUsername(dto->username);
+  OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_401, "Invalid username or password");
 
-// oatpp::Object<UserDto> UserService::getUserById(const oatpp::String& id) {
+  auto user = dbResult->fetch<oatpp::Vector<oatpp::Object<UserDto>>>();
+  OATPP_ASSERT_HTTP(user->size() == 1, Status::CODE_401, "Invalid username or password");
 
-//   auto dbResult = m_database->getUserById(id);
-//   OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_500, dbResult->getErrorMessage());
-//   OATPP_ASSERT_HTTP(dbResult->hasMoreToFetch(), Status::CODE_404, "User not found");
+  // Read private key from file
+  std::ifstream keyFile("keys/jwtRS512.key");
+  std::string rs_private_key((std::istreambuf_iterator<char>(keyFile)),
+                             std::istreambuf_iterator<char>());
+  keyFile.close();
 
-//   auto result = dbResult->fetch<oatpp::Vector<oatpp::Object<UserDto>>>();
-//   OATPP_ASSERT_HTTP(result->size() == 1, Status::CODE_500, "Unknown error");
+  auto token = jwt::create()
+    .set_type("JWT")
+    .set_issuer("auth0")
+    .set_payload_claim("id", jwt::claim(std::to_string(user[0]->id.getValue(0))))
+    .set_payload_claim("username", jwt::claim(user[0]->username.getValue("")))
+    .set_payload_claim("exp", jwt::claim(std::chrono::system_clock::now() + std::chrono::seconds{604800}))
+    .set_expires_in(std::chrono::seconds{604800})  // 1 week
+    .sign(jwt::algorithm::rs512("", rs_private_key, "", ""));
 
-//   return result[0];
+  result->token = token;
 
-// }
-
-// oatpp::Object<PageDto<oatpp::Object<UserDto>>> UserService::getAllUsers(const oatpp::UInt32& offset, const oatpp::UInt32& limit) {
-
-//   oatpp::UInt32 countToFetch = limit;
-
-//   if(limit > 10) {
-//     countToFetch = 10;
-//   }
-
-//   auto dbResult = m_database->getAllUsers(offset, countToFetch);
-//   OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_500, dbResult->getErrorMessage());
-
-//   auto items = dbResult->fetch<oatpp::Vector<oatpp::Object<UserDto>>>();
-
-//   auto page = PageDto<oatpp::Object<UserDto>>::createShared();
-//   page->offset = offset;
-//   page->limit = countToFetch;
-//   page->count = items->size();
-//   page->items = items;
-
-//   return page;
-
-// }
-
-// oatpp::Object<StatusDto> UserService::deleteUserById(const oatpp::String& userId) {
-//   auto dbResult = m_database->deleteUserById(userId);
-//   OATPP_ASSERT_HTTP(dbResult->isSuccess(), Status::CODE_500, dbResult->getErrorMessage());
-//   auto status = StatusDto::createShared();
-//   status->status = "OK";
-//   status->code = 200;
-//   status->message = "User was successfully deleted";
-//   return status;
-// }
+  return result;
+}
